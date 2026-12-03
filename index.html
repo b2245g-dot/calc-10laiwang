@@ -83,39 +83,16 @@
 
   .note{font-size:12px;color:var(--muted);margin-top:14px;line-height:1.8}
   .note b{color:var(--ink)}
-  /* ===== 手機版精簡表（電腦版看不到） ===== */
-  .mob-only{display:none}
-  .seg{display:flex;gap:6px;margin:0 0 10px}
-  .seg button{flex:1;padding:10px 6px;border-radius:9px;font-size:14px;background:#eef2f7;color:var(--az)}
-  .seg button.on.a{background:#1e5c95;color:#fff}
-  .seg button.on.b{background:#9c6b2e;color:#fff}
-  .mtbl{min-width:100%;width:max-content;letter-spacing:0}
-  .mtbl thead th{padding:6px 6px;white-space:nowrap;line-height:1.25}
-  .mtbl tbody td{padding:7px 7px;letter-spacing:0;white-space:nowrap}
-  /* 年度那欄固定在左邊，左右滑也看得到是哪一年 */
-  .mtbl thead th:first-child,.mtbl tbody td:first-child{position:sticky;left:0;z-index:2;
-    padding-left:5px;padding-right:5px;box-shadow:2px 0 3px rgba(0,0,0,.08)}
-  .mtbl tbody td:first-child{background:#fff}
-  .mtbl thead th:first-child{z-index:3}
-  .mtbl td.grp{border-left:2px solid #d6e2ef}
-  .mtbl td .bon{color:#2e7d32;font-weight:700}
-  .swipehint{font-size:12px;color:var(--muted);text-align:center;margin:0 0 6px}
-  .mtbl.b thead th{background:#9c6b2e}
-  .mtbl.a thead th{background:#1e5c95}
-  .fullbtn{width:100%;margin-top:10px}
+  .swipehint{display:none;font-size:12px;color:var(--muted);text-align:center;margin:0 0 6px}
 
-  /* 平板（直拿）和手機：逐年表改用精簡表 */
+  /* 平板（直拿）和手機：同一張完整表，手指左右滑；保單年度那欄固定在左邊 */
   @media (max-width:1024px){
-    .mob-only{display:block}
-    .desk-only{display:none}
-    .tblwrap.full{display:block}
-    .tblwrap.full tbody td:first-child,.tblwrap.full thead tr:first-child th:first-child{
-      position:sticky;left:0;z-index:2;background:#fff}
-    .mtbl{font-size:14px}
-    .mtbl thead th{font-size:12.5px;padding:8px 3px}
-    .mtbl tbody td{padding:9px 4px}
-    .seg button{font-size:15px;padding:12px 6px}
-    .mtbl tbody td span{font-size:13px!important}
+    .swipehint{display:block}
+    #tbl tbody td:first-child,#tbl thead tr:first-child th:first-child{position:sticky;left:0;z-index:3;
+      box-shadow:2px 0 3px rgba(0,0,0,.10)}
+    #tbl tbody td:first-child{background:#fff;z-index:2}
+    #tbl{font-size:14px}
+    #tbl thead th{font-size:12.5px}
     .fld input,.fld select{font-size:16px}
   }
   @media (max-width:760px){
@@ -136,14 +113,9 @@
     .card{padding:10px 11px}
     .card .v{font-size:16px}
     .note{font-size:12px}
-    .mtbl{font-size:12px}
-    .mtbl thead th{font-size:11.5px;padding:6px 5px}
-    .mtbl tbody td{padding:7px 6px}
-    .mtbl tbody td:first-child{padding-left:4px;padding-right:4px}
-    .seg button{font-size:14px;padding:10px 6px}
-    .mtbl tbody td span{font-size:11px!important}
-    .mtbl tbody td span.lapse{font-size:12px!important}
-    .tblwrap.full table{font-size:12px}
+    #tbl{font-size:12.5px}
+    #tbl thead th{font-size:11.5px;padding:7px 5px}
+    #tbl tbody td{padding:6px 6px}
   }
   @media (max-width:340px){
     .grid{grid-template-columns:1fr}
@@ -152,7 +124,7 @@
     body{background:#fff}.warn,.btns,.head{box-shadow:none}
     .panel{break-inside:avoid;box-shadow:none}
     thead th{position:static}
-    .mob-only{display:none!important}.desk-only{display:block!important}
+    .swipehint{display:none!important}
   }
 </style>
 </head>
@@ -247,16 +219,8 @@
 
   <div class="panel">
     <h2>逐年試算表</h2>
-    <!-- 手機版：一次看一個情境的精簡表 -->
-    <div class="mob-only">
-      <div class="seg">
-        <button id="segA" class="a on" onclick="setScen('A')">情境 A</button>
-        <button id="segB" class="b" onclick="setScen('B')">情境 B</button>
-      </div>
-      <div class="swipehint">👉 表格可以用手指左右滑，看 IRR、費用佔比、保險成本等全部欄位</div>
-      <div class="tblwrap"><table class="mtbl a" id="mtbl"><thead></thead><tbody></tbody></table></div>
-    </div>
-    <div class="tblwrap desk-only" id="fullWrap" style="margin-top:10px">
+    <div class="swipehint">👉 表格可以用手指左右滑，看完整欄位（情境 A、情境 B 都在同一張）</div>
+    <div class="tblwrap" id="fullWrap" style="margin-top:6px">
       <table id="tbl">
         <thead></thead>
         <tbody></tbody>
@@ -461,43 +425,9 @@ function run(){
       ${scen(a,'sc-a')}${scen(b,'sc-b')}
     </tr>`;
   }).join('');
-  LAST={A,B,p};
-  renderMobile();
 }
 
 // ===== 手機版精簡表 =====
-let LAST=null, SCEN='A';
-function setScen(s){
-  SCEN=s;
-  document.getElementById('segA').classList.toggle('on',s==='A');
-  document.getElementById('segB').classList.toggle('on',s==='B');
-  renderMobile();
-}
-function renderMobile(){
-  if(!LAST) return;
-  const {A,B,p}=LAST;
-  const rows=(SCEN==='A')?A:B, r=(SCEN==='A')?p.rA:p.rB;
-  document.getElementById('segA').textContent='情境 A　'+pct(p.rA);
-  document.getElementById('segB').textContent='情境 B　'+pct(p.rB);
-  const t=document.getElementById('mtbl');
-  t.className='mtbl '+(SCEN==='A'?'a':'b');
-  t.querySelector('thead').innerHTML=`<tr>
-    <th>年度<br>(年齡)</th><th>累積<br>所繳保費</th><th>年度末<br>帳戶價值</th><th>IRR<br>實際報酬率</th><th>總報酬率</th>
-    <th>費用<br>佔比</th><th>身故<br>保險金</th><th>當年<br>所繳保費</th><th>保費<br>費用</th><th>加值<br>給付金</th>
-    <th>保險<br>成本</th><th>保單<br>管理費</th></tr>`;
-  t.querySelector('tbody').innerHTML=rows.map(x=>{
-    const cls=[(x.ia%5===0)?'milestone':'', (x.py===p.payyrs)?'payend':''].join(' ').trim();
-    const yr=`<td class="c"><b>${x.py}</b><br><span style="font-size:11px;color:var(--muted)">${x.ia}歲</span></td>`;
-    if(x.lapsed&&x.av===0) return `<tr class="${cls}">${yr}<td>${fmt(x.cum)}</td><td colspan="10" style="text-align:left"><span class="lapse">帳戶歸零，保單停效</span></td></tr>`;
-    const tot=x.cum>0?x.av/x.cum-1:null;
-    const feeR=x.av>0?(x.coi+x.mgmt)/x.av:null;
-    const db=x.bump?`<span class="bump">${fmt(x.db)}</span>`:fmt(x.db);
-    const bon=x.bon?`<span class="bon">${fmt(x.bon)}</span>`:'－';
-    return `<tr class="${cls}">${yr}<td>${fmt(x.cum)}</td><td><b>${fmt(x.av)}</b></td>
-      <td class="irr">${pc2(x.irr)}</td><td>${pc2(tot)}</td><td>${pc2(feeR)}</td><td>${db}</td>
-      <td class="grp">${fmt(x.paid)}</td><td>${fmt(x.fee)}</td><td>${bon}</td><td>${fmt(x.coi)}</td><td>${fmt(x.mgmt)}</td></tr>`;
-  }).join('');
-}
 
 // 放在網址版（被包在別的網頁框框裡）時，瀏覽器不讓列印，就把列印鈕藏起來
 try{ if(window.self!==window.top) document.getElementById('printBtn').style.display='none'; }catch(e){ document.getElementById('printBtn').style.display='none'; }
