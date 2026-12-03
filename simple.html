@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>安聯人壽 10來旺變額萬能壽險(112) — 試算計算機</title>
+<style>
+  :root{
+    --az:#003781; --az2:#0a4fa3; --sky:#5eb1e3; --line:#d9e2ec;
+    --bg:#f3f6fa; --ink:#1c2b3a; --muted:#5b6b7b; --hi:#eef4fb;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:"PingFang TC","Microsoft JhengHei","Noto Sans TC",system-ui,sans-serif;
+    font-size:15px;line-height:1.6;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:1240px;margin:0 auto;padding:24px 20px 80px}
+
+  .head{background:linear-gradient(135deg,var(--az),var(--az2));color:#fff;
+    border-radius:14px;padding:22px 26px;box-shadow:0 6px 22px rgba(0,55,129,.2)}
+  .head h1{margin:0;font-size:22px;letter-spacing:.5px}
+  .head .sub{opacity:.92;font-size:13px;margin-top:6px}
+  .doc{opacity:.8;font-size:12px;margin-top:4px}
+
+  .warn{background:#fff7e6;border:1px solid #f0d18a;color:#7a5a10;
+    border-radius:10px;padding:10px 14px;font-size:13px;margin:14px 0 22px}
+  .warn b{color:#8a5a00}
+
+  .panel{background:#fff;border:1px solid var(--line);border-radius:14px;
+    padding:20px 22px;margin-bottom:22px;box-shadow:0 2px 10px rgba(20,40,70,.04)}
+  .panel h2{margin:0 0 16px;font-size:16px;color:var(--az);
+    border-left:4px solid var(--sky);padding-left:10px}
+
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:16px}
+  .fld label{display:block;font-size:13px;color:var(--muted);margin-bottom:5px;font-weight:600}
+  .fld input,.fld select{width:100%;padding:9px 11px;border:1px solid #cdd7e2;border-radius:8px;
+    font-size:15px;background:#fff;color:var(--ink)}
+  .fld input:focus,.fld select:focus{outline:none;border-color:var(--az2);box-shadow:0 0 0 3px rgba(10,79,163,.12)}
+  .fld .ro{width:100%;padding:9px 11px;border:1px dashed #b9c7d6;border-radius:8px;background:#f6f9fc;
+    font-size:15px;font-weight:700;color:var(--az)}
+  .hint{font-size:11px;color:var(--muted);margin-top:4px}
+  .err{color:#b3261e;font-weight:700}
+
+  .scen{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:4px}
+  .scen .fld label{color:var(--az);font-weight:700}
+
+  .summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-top:6px}
+  .card{background:var(--hi);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+  .card .k{font-size:12px;color:var(--muted)}
+  .card .v{font-size:19px;font-weight:700;color:var(--az);margin-top:2px}
+
+  .tblwrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px}
+  table{border-collapse:collapse;width:100%;font-size:13px;min-width:900px}
+  /* 表格數字用天生等寬的字型，每一格數字寬度一致 */
+  tbody td{font-family:"Helvetica Neue",Arial,"PingFang TC",sans-serif;
+    font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1;letter-spacing:.2px}
+  thead th{background:var(--az);color:#fff;font-weight:700;padding:8px 6px;text-align:center;
+    position:sticky;top:0;white-space:nowrap;font-size:12px}
+  thead tr.grp th{background:var(--az2);font-size:12px}
+  thead th.ha{background:#1e5c95;color:#fff}
+  thead th.hb{background:#9c6b2e;color:#fff}
+  thead th.grpA{background:#154e82;color:#fff}
+  thead th.grpB{background:#845821;color:#fff}
+  tbody td.sc-a{background:#eaf3fc}
+  tbody td.sc-b{background:#fbf1e3}
+  tbody td{padding:6px 8px;text-align:right;border-bottom:1px solid #eef2f6;white-space:nowrap}
+  tbody td.c{text-align:center}
+  tbody tr:hover td{background:#fffbe9}
+  tbody tr.milestone td{border-top:2px solid var(--sky)}
+  tbody tr.payend td{border-bottom:2px solid var(--az)}
+  .lapse{color:#b3261e;font-weight:700}
+  .neg{color:#c0392b}
+  .bump{color:#0a4fa3;font-weight:700}
+  tbody td.irr{font-weight:600}
+  tbody td.fee{color:#2e7d32;font-weight:600}
+  tbody td.bonus{color:#2e7d32;font-weight:700}
+
+  .btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}
+  button{border:none;border-radius:9px;padding:10px 18px;font-size:14px;font-weight:600;cursor:pointer}
+  .primary{background:var(--az);color:#fff}
+  .ghost{background:#eef2f7;color:var(--az)}
+  button:active{transform:translateY(1px)}
+
+  .note{font-size:12px;color:var(--muted);margin-top:14px;line-height:1.8}
+  .note b{color:var(--ink)}
+  .swipehint{display:none;font-size:12px;color:var(--muted);text-align:center;margin:0 0 6px}
+
+  /* 平板（直拿）和手機：同一張完整表，手指左右滑；保單年度那欄固定在左邊 */
+  @media (max-width:1024px){
+    .swipehint{display:block}
+    #tbl tbody td:first-child,#tbl thead tr:first-child th:first-child{position:sticky;left:0;z-index:3;
+      box-shadow:2px 0 3px rgba(0,0,0,.10)}
+    #tbl tbody td:first-child{background:#fff;z-index:2}
+    #tbl{font-size:14px}
+    #tbl thead th{font-size:12.5px}
+    .fld input,.fld select{font-size:16px}
+  }
+  @media (max-width:760px){
+    body{font-size:14px}
+    .wrap{padding:12px 10px 50px}
+    .head{padding:16px 16px;border-radius:12px}
+    .head h1{font-size:18px}
+    .head .sub{font-size:12px}
+    .doc{font-size:11px}
+    .warn{font-size:12px;padding:9px 11px;margin:10px 0 14px}
+    .panel{padding:16px 14px;border-radius:12px;margin-bottom:14px}
+    .panel h2{font-size:15px;margin-bottom:12px}
+    .grid{grid-template-columns:1fr 1fr;gap:12px}
+    .fld input,.fld select,.fld .ro{font-size:16px;padding:10px}   /* 16px 以上 iPhone 才不會自動放大 */
+    .scen{grid-template-columns:1fr 1fr;gap:12px}
+    .btns button{flex:1}
+    .summary{grid-template-columns:1fr 1fr;gap:8px}
+    .card{padding:10px 11px}
+    .card .v{font-size:16px}
+    .note{font-size:12px}
+    #tbl{font-size:12.5px}
+    #tbl thead th{font-size:11.5px;padding:7px 5px}
+    #tbl tbody td{padding:6px 6px}
+  }
+  @media (max-width:340px){
+    .grid{grid-template-columns:1fr}
+  }
+  @media print{
+    body{background:#fff}.warn,.btns,.head{box-shadow:none}
+    .panel{break-inside:avoid;box-shadow:none}
+    thead th{position:static}
+    .swipehint{display:none!important}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="head">
+    <h1>安聯人壽 10來旺變額萬能壽險(112)</h1>
+    <div class="sub">保單利益／費用明細表 · 身故保險金 · 保單帳戶價值表（分期繳）</div>
+    <div class="doc">商品代號：VXLTZ　·　計價幣別：新臺幣／元　·　條款版本：115.08.31 安總商字第1150505006號函修訂備查</div>
+  </div>
+
+  <div class="warn">
+    ⚠️ <b>這是自製試算工具</b>，計算方式已用安聯官方建議書系統跑 3 組案例（年繳／月繳／半年繳、甲型／乙型、有無超額保費）× 4 種報酬率逐年比對，數字完全一致；但<b>非安聯官方正式文件</b>，僅供說明與試算參考，<b>不得作為正式建議書提供客戶簽約</b>。正式投保請以安聯官方建議書系統輸出為準。假設投資報酬率僅為舉例，不代表未來實際績效。
+  </div>
+
+  <div class="panel">
+    <h2>被保險人與保單條件</h2>
+    <div class="grid">
+      <div class="fld">
+        <label>性別</label>
+        <select id="sex" onchange="refresh()"><option value="M">男</option><option value="F">女</option></select>
+      </div>
+      <div class="fld">
+        <label>投保年齡（保險年齡）</label>
+        <input id="age" type="number" value="38" min="15" max="70" oninput="refresh()">
+        <div class="hint">投保年齡：15～70 歲（足歲，未滿一歲零數超過 6 個月加 1 歲）</div>
+      </div>
+      <div class="fld">
+        <label>繳別</label>
+        <select id="mode" onchange="refresh()">
+          <option value="1">年繳</option><option value="2">半年繳</option>
+          <option value="4">季繳</option><option value="12">月繳</option>
+        </select>
+      </div>
+      <div class="fld">
+        <label>保險型態</label>
+        <select id="ptype" onchange="refresh()">
+          <option value="A">甲型</option>
+          <option value="B">乙型</option>
+        </select>
+        <div class="hint">甲型：身故＝基本保額與帳戶價值取大；乙型：身故＝基本保額＋帳戶價值</div>
+      </div>
+      <div class="fld">
+        <label>每期目標保險費（元）</label>
+        <input id="tp" type="number" value="120000" step="1000" oninput="refresh()">
+        <div class="hint" id="tpHint"></div>
+      </div>
+      <div class="fld">
+        <label>每期超額保險費（元）</label>
+        <input id="ep" type="number" value="0" step="1000" oninput="refresh()">
+        <div class="hint">可填 0；超額保費只收 2% 保費費用</div>
+      </div>
+      <div class="fld">
+        <label>繳費年期（年）</label>
+        <input id="payyrs" type="number" value="20" min="1" max="95" oninput="refresh()">
+      </div>
+      <div class="fld">
+        <label>基本保額（系統自動帶出）</label>
+        <div class="ro" id="faceBox">—</div>
+        <div class="hint" id="faceHint"></div>
+      </div>
+      <div class="fld">
+        <label>試算至保險年齡</label>
+        <input id="endage" type="number" value="110" min="20" max="110">
+      </div>
+    </div>
+
+    <h2 style="margin-top:22px">兩組假設投資報酬率情境（可自由輸入，例如 6、2、0、-6）</h2>
+    <div class="scen">
+      <div class="fld">
+        <label>情境 A ─ 假設年報酬率（%）</label>
+        <input id="rA" type="number" value="6" step="0.5">
+      </div>
+      <div class="fld">
+        <label>情境 B ─ 假設年報酬率（%）</label>
+        <input id="rB" type="number" value="2" step="0.5">
+      </div>
+    </div>
+
+    <div class="btns" style="margin-top:18px">
+      <button class="primary" onclick="run()">重新試算</button>
+      <button class="ghost" id="printBtn" onclick="window.print()">列印 / 存 PDF</button>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>試算重點</h2>
+    <div class="summary" id="summary"></div>
+    <div class="note" id="firstyearNote"></div>
+  </div>
+
+  <div class="panel">
+    <h2>逐年試算表</h2>
+    <div class="swipehint">👉 表格可以用手指左右滑，看完整欄位（情境 A、情境 B 都在同一張）</div>
+    <div class="tblwrap" id="fullWrap" style="margin-top:6px">
+      <table id="tbl">
+        <thead></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <div class="note">
+      <b>欄位說明．</b>
+      保費費用＝當年所繳保費中先扣下的費用；加值給付金＝準時繳費第 6～10 年安聯額外回饋、直接投入帳戶的錢；
+      年度末帳戶價值＝當年最後一個月月底的帳戶餘額，<b>本商品沒有解約費用，所以解約金＝帳戶價值</b>；
+      身故保險金：甲型＝基本保額與帳戶價值取大者，乙型＝基本保額＋帳戶價值。<br>
+      <b>身故金<span class="bump">藍字</span>．</b>
+      依條款第十條，繳費當下「保障金額 ÷ 帳戶價值」必須達到年齡對應的比例（30歲以下 190%、31-40歲 160%、41-50歲 140%、51-60歲 120%、61-70歲 110%、71-90歲 102%），
+      帳戶長太大時系統會自動把基本保額調高（進位到千元），藍字就是被調高後的保障。<br>
+      <b>總報酬率．</b>
+      年度末帳戶價值 ÷ 累積所繳保費 −1：這份保單到這一年為止總共賺或賠了幾 %（不年化）。<br>
+      <b>費用結構．</b>
+      ①保費費用：目標保費第1年 60%、第2年 30%、第3～5年 20%、第6年起 0%；超額保費每年 2%。
+      ②保險成本：每月依保險年齡、性別查【附表二】費率（每萬元淨危險保額），甲型以「基本保額−帳戶價值」計、乙型以「基本保額」計。
+      ③保單管理費：每月 100 元；累積所繳保費達 300 萬元起免收。
+      扣費後帳戶以假設報酬率月複利成長；第一個月的保險成本與管理費於第二個月才扣（首次投資配置的條款規定）。<br>
+      <b>加值給付金．</b>準時繳付目標保費第 6、7、8 年各回饋 20%、第 9 年 30%、第 10 年 60%（以「累計已繳目標保費平均值」計），未曾主動增減保額才有。
+    </div>
+  </div>
+
+</div>
+
+<script>
+const COI_M=[0.6267,0.8467,1.0500,1.0733,1.0875,1.0942,1.0958,1.0933,1.0892,1.0842,1.0817,1.0825,1.0892,1.1025,1.1258,1.1608,1.2100,1.2750,1.3583,1.4583,1.5717,1.6975,1.8342,1.9783,2.1333,2.3008,2.4833,2.6833,2.9033,3.1425,3.4033,3.6842,3.9867,4.3125,4.6642,5.0467,5.4650,5.9233,6.4275,6.9833,7.5983,8.2792,9.0325,9.8667,10.7867,11.7983,12.9067,14.1183,15.4400,16.8842,18.4642,20.1942,22.0875,24.1600,26.4292,28.9150,31.6358,34.6125,37.8633,41.4175,45.3025,49.5475,54.1800,59.2308,64.7383,70.7408,77.2783,84.3900,92.1183,100.5092,109.6133,119.4792,130.1567,141.6942,154.1417,167.5458,181.9567,197.4225,213.9858,231.6692,250.4908,270.4658,291.6133,313.9308,337.3458,361.7658,387.1000,413.2567,440.1458,467.6875,495.8058,524.4225,553.4600,581.7317,609.4867,833.3333];
+const COI_F=[0.2867,0.3267,0.3608,0.4008,0.4275,0.4417,0.4467,0.4442,0.4375,0.4292,0.4225,0.4200,0.4250,0.4392,0.4633,0.4942,0.5317,0.5733,0.6192,0.6683,0.7208,0.7758,0.8342,0.8950,0.9608,1.0333,1.1133,1.2042,1.3058,1.4225,1.5558,1.7075,1.8808,2.0758,2.2892,2.5142,2.7450,2.9767,3.2067,3.4500,3.7242,4.0483,4.4392,4.9125,5.4617,6.0775,6.7508,7.4717,8.2350,9.0558,9.9517,10.9417,12.0442,13.2783,14.6567,16.1925,17.8983,19.7875,21.8733,24.1800,26.7325,29.5550,32.6733,36.1142,39.9133,44.1100,48.7408,53.8450,59.4633,65.6483,72.4550,79.9375,88.1525,97.1558,107.0158,117.8008,129.5808,142.4242,156.4008,171.5708,187.9967,205.7392,224.8583,245.4000,267.3408,290.6425,315.2658,341.1717,368.3225,396.6917,426.2508,456.9758,488.8392,520.4650,552.1567,833.3333];
+// 費率表索引：0 對應保險年齡 15 歲
+function coiRate(insAge,sex){
+  const t=(sex==='M')?COI_M:COI_F;
+  const i=Math.max(0,Math.min(insAge,110)-15);
+  return t[i];
+}
+// 基本保額倍數表（依投保年齡、性別）：基本保額＝月繳化目標保險費 × 倍數
+const MULT=[[15,15,550,650],[16,20,550,600],[21,25,500,550],[26,30,450,500],[31,31,450,450],
+  [32,35,400,450],[36,40,400,450],[41,45,350,400],[46,50,300,350],[51,51,300,350],
+  [52,55,300,300],[56,60,250,300],[61,65,250,250],[66,70,200,250]];
+function faceMult(age,sex){
+  for(const [a,b,m,f] of MULT){ if(age>=a&&age<=b) return sex==='M'?m:f; }
+  return 0;
+}
+const MIN_TP={1:36000,2:18000,4:9000,12:3000};
+const MODE_NAME={1:'年繳',2:'半年繳',4:'季繳',12:'月繳'};
+const PREM_FEE={1:0.6,2:0.3,3:0.2,4:0.2,5:0.2};      // 目標保費之保費費用率（依保險費年度）
+const EXTRA_FEE=0.02;                                   // 超額保費之保費費用率
+const BONUS={6:0.2,7:0.2,8:0.2,9:0.3,10:0.6};          // 加值給付率（以「第幾年度的準時繳費」對應）
+const MONTH_FEE=100, HIGH_PREM=3000000;                 // 保單管理費、高保費優惠門檻
+function corridor(age){                                 // 條款第十條「一定數值」
+  if(age<=30) return 1.9; if(age<=40) return 1.6; if(age<=50) return 1.4;
+  if(age<=60) return 1.2; if(age<=70) return 1.1; if(age<=90) return 1.02; return 1.0;
+}
+// 四捨五入（.5 一律進位，並先消掉電腦小數誤差）
+const R=x=>Math.floor(Math.round(x*1e6)/1e6+0.5);
+
+// 逐月帳戶滾動引擎（已與安聯官方建議書系統 3 組案例 × 4 種報酬率逐年比對，0 誤差）
+function simulate(o){
+  const {age,sex,ptype,mode,tp,ep,payyrs,r,years}=o;
+  let face=o.face;
+  const mf=Math.round(Math.pow(1+r,1/12)*1e9)/1e9;    // 月成長率（安聯系統取到小數第 9 位）
+  const step=12/mode;
+  let av=0,cum=0,cumTp=0,npay=0,pend=0,lapsed=false;
+  const out=[], flows=[];                               // flows：每月現金流，算 IRR 用
+  for(let py=1;py<=years;py++){
+    const ia=age+py-1, rate=coiRate(ia,sex);
+    let fee=0,coiS=0,mg=0,bon=0,paid=0,bump=false;
+    for(let m=0;m<12;m++){
+      let pay=0;
+      if(py<=payyrs && m%step===0 && !lapsed){
+        const f=R(tp*(PREM_FEE[py]||0))+R(ep*EXTRA_FEE);
+        const net=tp+ep-f;
+        npay++; cumTp+=tp;
+        const k=Math.floor((npay-1)/mode)+1;              // 這是第幾年度的繳費
+        const b=BONUS[k]?R(cumTp/npay*BONUS[k]):0;
+        const need=(av+net)*corridor(ia);
+        if(ptype==='A'){ if(Math.max(face,av+net)<need){ face=Math.ceil(need/1000)*1000; bump=true; } }
+        else          { if(face+av+net<need){ face=Math.ceil((need-av-net)/1000)*1000; bump=true; } }
+        cum+=tp+ep; av+=net+b; fee+=f; bon+=b; paid+=tp+ep; pay=tp+ep;
+      }
+      flows.push(pay);
+      if(lapsed) continue;
+      const nar=(ptype==='A')?Math.max(0,face-av):face;
+      const c=R(nar/10000*rate);
+      const mfee=(cum>=HIGH_PREM)?0:MONTH_FEE;
+      if(py===1&&m===0){ pend=c+mfee; }                  // 第一個月費用延到第二個月扣
+      else { av=av-c-mfee-pend; pend=0; }
+      av=av*mf;
+      coiS+=c; mg+=mfee;
+      if(av<=0 && !(py<payyrs)){ av=0; lapsed=true; }
+    }
+    if(av<0) av=0;
+    const avEnd=Math.round(av);
+    const db=lapsed?0:(ptype==='A'?Math.max(face,avEnd):face+avEnd);
+    out.push({py,ia,paid,cum,fee,coi:coiS,mgmt:mg,bon,av:avEnd,db,face,bump,lapsed,irr:irr(flows,avEnd)});
+  }
+  return out;
+}
+// 內部報酬率：每月現金流（期初投入）對應年度末帳戶價值，求年化報酬
+function irr(flows,fv){
+  if(fv<=0) return null;
+  const n=flows.length;
+  const f=i=>{let s=0; for(let t=0;t<n;t++) s+=flows[t]*Math.pow(1+i,n-t); return s-fv;};
+  let lo=-0.5,hi=0.5;
+  if(f(lo)*f(hi)>0) return null;
+  for(let k=0;k<100;k++){ const mid=(lo+hi)/2; if(f(lo)*f(mid)<=0) hi=mid; else lo=mid; }
+  return Math.pow(1+(lo+hi)/2,12)-1;
+}
+
+const fmt=n=>Math.round(n).toLocaleString('en-US');
+const pct=r=>{const v=r*100; return (Math.round(v*10)/10).toString()+'%';};
+const pc2=(r)=>{ if(r===null||!isFinite(r)) return '—'; const s=(r*100).toFixed(2)+'%'; return r<0?`<span class="neg">${s}</span>`:s; };
+
+function readInputs(){
+  const g=id=>document.getElementById(id);
+  const sex=g('sex').value, age=+g('age').value, mode=+g('mode').value;
+  const tp=+g('tp').value, ep=+g('ep').value||0;
+  const monthly=tp*mode/12;
+  const mult=faceMult(age,sex);
+  const face=Math.round(monthly*mult);
+  return {sex,age,mode,ptype:g('ptype').value,tp,ep,payyrs:+g('payyrs').value,monthly,mult,face,
+          endage:+g('endage').value,rA:(+g('rA').value)/100,rB:(+g('rB').value)/100};
+}
+// 輸入變動時：更新保額與提示
+function refresh(){
+  const p=readInputs(); const msgs=[];
+  const tpHint=document.getElementById('tpHint');
+  let tpTxt=`${MODE_NAME[p.mode]}最低 ${fmt(MIN_TP[p.mode])} 元；換算月繳化目標保費 ${fmt(p.monthly)} 元（須為 100 元整數倍）`;
+  if(p.tp<MIN_TP[p.mode]) tpTxt=`<span class="err">⚠ 低於${MODE_NAME[p.mode]}最低 ${fmt(MIN_TP[p.mode])} 元</span>　`+tpTxt;
+  else if(Math.abs(p.monthly/100-Math.round(p.monthly/100))>1e-9) tpTxt=`<span class="err">⚠ 月繳化目標保費 ${p.monthly.toFixed(0)} 不是 100 元整數倍</span>　`+tpTxt;
+  tpHint.innerHTML=tpTxt;
+  document.getElementById('faceBox').textContent=p.mult?fmt(p.face)+' 元':'—';
+  let fh=p.mult?`＝月繳化目標保費 ${fmt(p.monthly)} × ${p.mult} 倍（${p.age}歲${p.sex==='M'?'男':'女'}）`:'<span class="err">⚠ 投保年齡需在 15～70 歲</span>';
+  if(p.face<50000&&p.mult) fh=`<span class="err">⚠ 基本保額不得低於 5 萬元</span>　`+fh;
+  if(p.face>30000000) fh=`<span class="err">⚠ 本險種最高淨危險保額 3,000 萬元，請降低目標保費</span>　`+fh;
+  document.getElementById('faceHint').innerHTML=fh;
+}
+
+function run(){
+  refresh();
+  const p=readInputs();
+  if(!p.mult) return;
+  const years=Math.max(1,Math.min(110,p.endage)-p.age+1);
+  const base={age:p.age,sex:p.sex,ptype:p.ptype,mode:p.mode,tp:p.tp,ep:p.ep,payyrs:p.payyrs,face:p.face,years};
+  const A=simulate({...base,r:p.rA});
+  const B=simulate({...base,r:p.rB});
+
+  const yearPrem=(p.tp+p.ep)*p.mode;
+  const totalPrem=yearPrem*Math.min(p.payyrs,years);
+  const bonusTotal=A.reduce((s,x)=>s+x.bon,0);
+  const endRow=A[Math.min(p.payyrs,years)-1], endRowB=B[Math.min(p.payyrs,years)-1];
+  document.getElementById('summary').innerHTML=[
+    ['基本保額', fmt(p.face)+' 元'],
+    ['每期保費（'+MODE_NAME[p.mode]+'）', fmt(p.tp+p.ep)+' 元'],
+    ['年繳化保費', fmt(yearPrem)+' 元'],
+    ['繳費 '+Math.min(p.payyrs,years)+' 年總保費', fmt(totalPrem)+' 元'],
+    ['加值給付金合計', fmt(bonusTotal)+' 元'],
+    ['繳費期滿帳戶價值（'+pct(p.rA)+'）', fmt(endRow.av)+' 元'],
+    ['繳費期滿帳戶價值（'+pct(p.rB)+'）', fmt(endRowB.av)+' 元'],
+  ].map(([k,v])=>`<div class="card"><div class="k">${k}</div><div class="v">${v}</div></div>`).join('');
+
+  const y1=A[0];
+  document.getElementById('firstyearNote').innerHTML=
+    `第 1 年實際用於投資之保費 <b>${fmt(y1.paid-y1.fee)}</b> 元（＝當年保費 ${fmt(y1.paid)} − 保費費用 ${fmt(y1.fee)}），`+
+    `之後每月再扣保險成本與保單管理費（第 1 年合計 ${fmt(y1.coi+y1.mgmt)} 元）。`+
+    `目標保費的保費費用只收前 5 年，第 6 年起 0%，且第 6～10 年還有加值給付金回饋。`;
+
+  document.querySelector('#tbl thead').innerHTML=`
+    <tr class="grp">
+      <th rowspan="2">保單<br>年度</th><th rowspan="2">保險<br>年齡</th>
+      <th rowspan="2">當年<br>所繳保費</th><th rowspan="2">累積<br>所繳保費</th>
+      <th rowspan="2">保費<br>費用</th><th rowspan="2">加值<br>給付金</th>
+      <th colspan="5" class="grpA">情境 A ｜ 假設年報酬率 ${pct(p.rA)}</th>
+      <th colspan="5" class="grpB">情境 B ｜ 假設年報酬率 ${pct(p.rB)}</th>
+    </tr>
+    <tr>
+      <th class="ha">保險<br>成本</th><th class="ha">保單<br>管理費</th><th class="ha">年度末帳戶價值<br>（＝解約金）</th><th class="ha">總<br>報酬率</th><th class="ha">身故<br>保險金</th>
+      <th class="hb">保險<br>成本</th><th class="hb">保單<br>管理費</th><th class="hb">年度末帳戶價值<br>（＝解約金）</th><th class="hb">總<br>報酬率</th><th class="hb">身故<br>保險金</th>
+    </tr>`;
+
+  const scen=(x,cls)=>{
+    if(x.lapsed&&x.av===0) return `<td class="${cls}" colspan="5" style="text-align:center"><span class="lapse">帳戶價值歸零，保單停效</span></td>`;
+    const tot=x.cum>0?x.av/x.cum-1:null;
+    const db=x.bump?`<span class="bump">${fmt(x.db)}</span>`:fmt(x.db);
+    return `<td class="${cls}">${fmt(x.coi)}</td><td class="${cls}">${fmt(x.mgmt)}</td>
+      <td class="${cls}">${fmt(x.av)}</td>
+      <td class="${cls} irr">${pc2(tot)}</td>
+      <td class="${cls}">${db}</td>`;
+  };
+  document.querySelector('#tbl tbody').innerHTML=A.map((a,i)=>{
+    const b=B[i];
+    const cls=[(a.ia%5===0)?'milestone':'', (a.py===p.payyrs)?'payend':''].join(' ').trim();
+    return `<tr class="${cls}">
+      <td class="c">${a.py}</td><td class="c">${a.ia}</td>
+      <td>${fmt(a.paid)}</td><td>${fmt(a.cum)}</td>
+      <td>${fmt(a.fee)}</td><td class="${a.bon?'bonus':''}">${fmt(a.bon)}</td>
+      ${scen(a,'sc-a')}${scen(b,'sc-b')}
+    </tr>`;
+  }).join('');
+}
+
+// ===== 手機版精簡表 =====
+
+// 放在網址版（被包在別的網頁框框裡）時，瀏覽器不讓列印，就把列印鈕藏起來
+try{ if(window.self!==window.top) document.getElementById('printBtn').style.display='none'; }catch(e){ document.getElementById('printBtn').style.display='none'; }
+refresh();
+run();
+</script>
+</body>
+</html>
